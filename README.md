@@ -1,9 +1,9 @@
 # ALT Live
 
+![ALT Live configurator window](docs/screenshot.png)
+
 **Live** key remapping and per-key colour for the Drop ALT (v1), with no
 reflashing on every change. There are two parts:
-
-![ALT Live configurator window](docs/screenshot.png)
 
 - **Firmware** (`firmware/keymaps/live/`): a QMK keymap with VIA enabled and a
   custom channel for painting each LED individually.
