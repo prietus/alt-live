@@ -51,6 +51,19 @@ It installs:
 The udev rule gives the logged-in user access to the keyboard's raw HID
 interface (`04d8:eed3`); without it the app cannot open the device.
 
+### Arch Linux
+
+There is a `-git` PKGBUILD that installs the same three pieces system-wide
+(`/usr/bin`, `/usr/share/applications`, `/usr/lib/udev/rules.d`):
+
+```sh
+cd linux && makepkg -si
+```
+
+Replug the keyboard after installing so the udev rule applies.
+
+### Checking the connection
+
 To check the connection from a terminal, without opening a window:
 
 ```sh

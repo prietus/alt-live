@@ -2,3 +2,9 @@
 *.bin
 *.app/
 .DS_Store
+
+# makepkg output when building from linux/
+/linux/src/
+/linux/pkg/
+/linux/alt-live/
+*.pkg.tar.*
