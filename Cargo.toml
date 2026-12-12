@@ -3,6 +3,7 @@ name = "alt-live"
 version = "0.1.0"
 edition = "2021"
 description = "Live key remapping and per-key colour for the Drop ALT (v1) running the ALT Live firmware"
+license = "GPL-3.0-or-later"
 
 [dependencies]
 eframe = "0.31"

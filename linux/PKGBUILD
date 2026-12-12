@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Live key remapping and per-key colour for the Drop ALT (v1) keyboard"
 arch=('x86_64' 'aarch64')
 url="https://github.com/prietus/alt-live"
-license=('unknown')
+license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc' 'systemd-libs' 'libxkbcommon' 'libglvnd')
 optdepends=('wayland: Wayland session support'
             'libx11: X11 session support')

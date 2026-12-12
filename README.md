@@ -88,5 +88,6 @@ sends the colours to the keyboard again every time it connects.
 
 ## License
 
-The keymap derives from QMK's `via` keymap and keeps its license,
-GPL-2.0-or-later.
+GPL-3.0-or-later; see [LICENSE](LICENSE). The keymap derives from QMK's `via`
+keymap, whose files are GPL-2.0-or-later, which allows distributing them under
+version 3.
