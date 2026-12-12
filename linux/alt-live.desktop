@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ALT Live
+GenericName=Keyboard Configurator
+GenericName[es]=Configurador de teclado
+Comment=Live key remapping and per-key colour for the Drop ALT
+Comment[es]=Remapeo de teclas y color por tecla en vivo para el Drop ALT
+Exec=alt-live
+Icon=input-keyboard
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=keyboard;drop;massdrop;alt;qmk;via;rgb;

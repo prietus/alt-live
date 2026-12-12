@@ -1,0 +1,4 @@
+# Drop ALT (v1): let the logged-in user talk to the keyboard's raw HID interface.
+# Installed by linux/install.sh, or by hand:
+#   sudo cp 50-alt-live.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+KERNEL=="hidraw*", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="eed3", TAG+="uaccess"
