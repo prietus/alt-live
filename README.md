@@ -1,17 +1,17 @@
 # ALT Live
 
-Remapeo de teclas y color por tecla **en vivo** para el Drop ALT (v1), sin
-reflashear en cada cambio. Son dos piezas:
+**Live** key remapping and per-key colour for the Drop ALT (v1), with no
+reflashing on every change. There are two parts:
 
-- **Firmware** (`firmware/keymaps/live/`): un keymap de QMK con VIA activado y
-  un canal propio para pintar cada LED por separado.
-- **App** (`src/`): un configurador de escritorio en Rust (egui) que habla con
-  el teclado por raw HID. Funciona en Linux y macOS.
+- **Firmware** (`firmware/keymaps/live/`): a QMK keymap with VIA enabled and a
+  custom channel for painting each LED individually.
+- **App** (`src/`): a desktop configurator in Rust (egui) that talks to the
+  keyboard over raw HID. Runs on Linux and macOS.
 
 ## 1. Firmware
 
-El keymap se compila sobre [qmk_firmware](https://github.com/qmk/qmk_firmware);
-está probado con el commit `1355eb49`.
+The keymap builds on top of [qmk_firmware](https://github.com/qmk/qmk_firmware);
+it is tested against commit `1355eb49`.
 
 ```sh
 git clone --recurse-submodules https://github.com/qmk/qmk_firmware
@@ -20,57 +20,60 @@ cp -r firmware/keymaps/live qmk_firmware/keyboards/massdrop/alt/keymaps/
 cd qmk_firmware && qmk compile -kb massdrop/alt -km live
 ```
 
-Sale `massdrop_alt_live.bin`. Se flashea con
-[mdloader](https://github.com/Massdrop/mdloader), con el teclado en modo
-bootloader (botón de reset de la base, o mantener `Fn`+`B` medio segundo):
+This produces `massdrop_alt_live.bin`. Flash it with
+[mdloader](https://github.com/Massdrop/mdloader) while the keyboard is in
+bootloader mode (reset button on the underside, or hold `Fn`+`B` for half a
+second):
 
 ```sh
 mdloader --first --download massdrop_alt_live.bin --restart
 ```
 
-Antes de flashear por primera vez conviene guardar una copia del firmware
-original para poder volver atrás.
+Before flashing for the first time, save a copy of the original firmware so
+you can go back.
 
-## 2. App en Linux
+## 2. App on Linux
 
-Hace falta Rust (`cargo`). El script compila e instala todo:
+You need Rust (`cargo`). The script builds and installs everything:
 
 ```sh
 ./linux/install.sh
 ```
 
-Instala:
+It installs:
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Binario | `~/.local/bin/alt-live` |
-| Lanzador `.desktop` | `~/.local/share/applications/alt-live.desktop` |
-| Regla udev | `/etc/udev/rules.d/50-alt-live.rules` (pide `sudo`) |
+| Binary | `~/.local/bin/alt-live` |
+| `.desktop` launcher | `~/.local/share/applications/alt-live.desktop` |
+| udev rule | `/etc/udev/rules.d/50-alt-live.rules` (asks for `sudo`) |
 
-La regla udev da acceso al interfaz raw HID del teclado (`04d8:eed3`) al
-usuario con la sesión iniciada; sin ella la app no puede abrir el dispositivo.
+The udev rule gives the logged-in user access to the keyboard's raw HID
+interface (`04d8:eed3`); without it the app cannot open the device.
 
-Para comprobar la conexión desde la terminal, sin abrir ventana:
+To check the connection from a terminal, without opening a window:
 
 ```sh
 alt-live --probe
 ```
 
-## 3. App en macOS
+## 3. App on macOS
 
 ```sh
 cargo build --release
 ```
 
-Para tenerla como aplicación, crea `ALT Live.app/Contents/MacOS/`, copia ahí
-`target/release/alt-live` y pon `macos/Info.plist` en `ALT Live.app/Contents/`.
+To get an application bundle, create `ALT Live.app/Contents/MacOS/`, copy
+`target/release/alt-live` into it and put `macos/Info.plist` in
+`ALT Live.app/Contents/`.
 
-## Perfil
+## Profile
 
-La app guarda el perfil en `alt-live/profile.json` dentro del directorio de
-configuración del usuario (`~/.config` en Linux, `~/Library/Application Support`
-en macOS) y vuelve a enviar los colores al teclado cada vez que conecta.
+The app stores its profile in `alt-live/profile.json` inside the user's config
+directory (`~/.config` on Linux, `~/Library/Application Support` on macOS) and
+sends the colours to the keyboard again every time it connects.
 
-## Licencia
+## License
 
-El keymap deriva del keymap `via` de QMK y mantiene su licencia, GPL-2.0-or-later.
+The keymap derives from QMK's `via` keymap and keeps its license,
+GPL-2.0-or-later.

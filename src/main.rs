@@ -38,14 +38,14 @@ const RING: [(f32, f32); 38] = [
 ];
 
 const EFFECTS: [&str; 45] = [
-    "Apagado", "Color sólido", "Letras / modificadores", "Degradado vertical", "Degradado horizontal", "Respiración",
-    "Banda saturación", "Banda brillo", "Molinete saturación", "Molinete brillo", "Espiral saturación", "Espiral brillo",
-    "Ciclo completo", "Ciclo izquierda-derecha", "Ciclo arriba-abajo", "Chevron arcoíris", "Ciclo fuera-dentro",
-    "Ciclo fuera-dentro doble", "Ciclo molinete", "Ciclo espiral", "Faro doble", "Faro arcoíris", "Molinetes arcoíris",
-    "Gotas", "Gotas de colores", "Respiración de tono", "Péndulo de tono", "Onda de tono", "Lluvia de píxeles",
-    "Flujo de píxeles", "Fractal de píxeles", "Mapa de calor", "Lluvia digital", "Reactivo simple", "Reactivo",
-    "Reactivo ancho", "Reactivo multi-ancho", "Reactivo cruz", "Reactivo multi-cruz", "Reactivo nexo",
-    "Reactivo multi-nexo", "Salpicadura", "Multi-salpicadura", "Salpicadura sólida", "Multi-salpicadura sólida",
+    "Off", "Solid color", "Alphas / modifiers", "Vertical gradient", "Horizontal gradient", "Breathing",
+    "Saturation band", "Brightness band", "Saturation pinwheel", "Brightness pinwheel", "Saturation spiral",
+    "Brightness spiral", "Cycle all", "Cycle left-right", "Cycle up-down", "Rainbow chevron", "Cycle out-in",
+    "Cycle out-in dual", "Cycle pinwheel", "Cycle spiral", "Dual beacon", "Rainbow beacon", "Rainbow pinwheels",
+    "Raindrops", "Jellybean raindrops", "Hue breathing", "Hue pendulum", "Hue wave", "Pixel rain", "Pixel flow",
+    "Pixel fractal", "Typing heatmap", "Digital rain", "Reactive simple", "Reactive", "Reactive wide",
+    "Reactive multi-wide", "Reactive cross", "Reactive multi-cross", "Reactive nexus", "Reactive multi-nexus",
+    "Splash", "Multi-splash", "Solid splash", "Solid multi-splash",
 ];
 
 const SWATCHES: [[u8; 3]; 16] = [
@@ -114,26 +114,26 @@ fn keycode_groups() -> Vec<(&'static str, Vec<(u16, String)>)> {
     function.extend((13..=24).map(|i| (0x68 + i - 13, format!("F{i}"))));
     let own = |v: &[(u16, &str)]| -> Vec<(u16, String)> { v.iter().map(|(c, n)| (*c, n.to_string())).collect() };
     vec![
-        ("Letras", letters),
-        ("Números y símbolos", symbols),
-        ("Edición", own(&[
+        ("Letters", letters),
+        ("Numbers and symbols", symbols),
+        ("Editing", own(&[
             (0x29, "Esc"), (0x2B, "Tab"), (0x39, "Caps"), (0x28, "Enter"), (0x2A, "Bksp"), (0x2C, "Space"), (0x4C, "Del"),
             (0x49, "Ins"), (0x4A, "Home"), (0x4D, "End"), (0x4B, "PgUp"), (0x4E, "PgDn"), (0x52, "Up"), (0x51, "Down"),
             (0x50, "Left"), (0x4F, "Right"), (0x46, "PrtSc"), (0x47, "ScrLk"), (0x48, "Pause"), (0x65, "Menu"),
         ])),
-        ("Modificadores", seq(0xE0, &["LCtrl", "LShift", "LAlt", "LCmd", "RCtrl", "RShift", "RAlt", "RCmd"])),
-        ("Función", function),
-        ("Multimedia", own(&[
+        ("Modifiers", seq(0xE0, &["LCtrl", "LShift", "LAlt", "LCmd", "RCtrl", "RShift", "RAlt", "RCmd"])),
+        ("Function", function),
+        ("Media", own(&[
             (0xA8, "Mute"), (0xA9, "Vol+"), (0xAA, "Vol-"), (0xAE, "Play"), (0xAB, "Next"), (0xAC, "Prev"), (0xAD, "Stop"),
             (0xBD, "Bri+"), (0xBE, "Bri-"), (0xC1, "MsnCtl"), (0xC2, "Lpad"),
         ])),
-        ("Capas", own(&[
+        ("Layers", own(&[
             (0x5221, "MO(1)"), (0x5222, "MO(2)"), (0x5223, "MO(3)"), (0x5261, "TG(1)"), (0x5262, "TG(2)"), (0x5263, "TG(3)"),
             (0x5200, "TO(0)"), (0x5201, "TO(1)"), (0x5202, "TO(2)"), (0x5203, "TO(3)"),
         ])),
-        ("Luces", seq(0x7820, &["RGB on/off", "Efecto+", "Efecto-", "Tono+", "Tono-", "Sat+", "Sat-", "Brillo+", "Brillo-", "Vel+", "Vel-"])),
-        ("Teclado", own(&[
-            (0x0000, "Nada"), (0x0001, "Trns"), (0x7013, "NKRO"), (0x7E00, "USB auto"), (0x7E01, "GCR"), (0x7E02, "Debug"),
+        ("Lighting", seq(0x7820, &["RGB on/off", "Effect+", "Effect-", "Hue+", "Hue-", "Sat+", "Sat-", "Bri+", "Bri-", "Spd+", "Spd-"])),
+        ("Keyboard", own(&[
+            (0x0000, "None"), (0x0001, "Trns"), (0x7013, "NKRO"), (0x7E00, "USB auto"), (0x7E01, "GCR"), (0x7E02, "Debug"),
             (0x7E06, "Flash"),
         ])),
     ]
@@ -220,18 +220,18 @@ impl Link {
             }
         }
         candidates.sort_by_key(|c| !c.0);
-        let mut last = String::from("No encuentro la interfaz de configuración del teclado.");
+        let mut last = String::from("Could not find the keyboard's configuration interface.");
         for (_, path, name) in candidates {
             match api.open_path(&path) {
                 Ok(dev) => {
                     let link = Link { dev, name };
                     match link.req(&[0x01]) {
                         Ok(r) if r[0] == 0x01 => return Ok(link),
-                        Ok(_) => last = "El teclado no habla el protocolo VIA.".into(),
+                        Ok(_) => last = "The keyboard does not speak the VIA protocol.".into(),
                         Err(e) => last = e,
                     }
                 }
-                Err(e) => last = format!("No pude abrir el teclado: {e}"),
+                Err(e) => last = format!("Could not open the keyboard: {e}"),
             }
         }
         if seen { Err(last) } else { Err(String::new()) }
@@ -241,11 +241,11 @@ impl Link {
     fn req(&self, bytes: &[u8]) -> Result<[u8; 32], String> {
         let mut out = [0u8; 33]; // leading report id 0
         out[1..1 + bytes.len()].copy_from_slice(bytes);
-        self.dev.write(&out).map_err(|e| format!("Error al enviar: {e}"))?;
+        self.dev.write(&out).map_err(|e| format!("Send error: {e}"))?;
         let mut inp = [0u8; 32];
-        let n = self.dev.read_timeout(&mut inp, 1000).map_err(|e| format!("Error al leer: {e}"))?;
+        let n = self.dev.read_timeout(&mut inp, 1000).map_err(|e| format!("Read error: {e}"))?;
         if n == 0 {
-            return Err("El teclado no respondió.".into());
+            return Err("The keyboard did not respond.".into());
         }
         Ok(inp)
     }
@@ -369,7 +369,7 @@ impl App {
             tx,
             rx,
             snap,
-            status: "Buscando el teclado…".into(),
+            status: "Looking for the keyboard…".into(),
             status_ok: false,
             layout: layout(),
             groups,
@@ -508,16 +508,16 @@ impl App {
         });
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.selectable_label(self.mode == Mode::Color, "Colores").clicked() {
+            if ui.selectable_label(self.mode == Mode::Color, "Colors").clicked() {
                 self.mode = Mode::Color;
                 self.capturing = false;
             }
-            if ui.selectable_label(self.mode == Mode::Keys, "Teclas").clicked() {
+            if ui.selectable_label(self.mode == Mode::Keys, "Keys").clicked() {
                 self.mode = Mode::Keys;
             }
             ui.separator();
             for l in 0..LAYERS {
-                let text = if l == 1 { "Capa 1 (Fn)".to_string() } else { format!("Capa {l}") };
+                let text = if l == 1 { "Layer 1 (Fn)".to_string() } else { format!("Layer {l}") };
                 if ui.selectable_label(self.layer == l, text).clicked() {
                     self.layer = l;
                 }
@@ -596,22 +596,22 @@ impl App {
 
         ui.add_space(10.0);
         let hint = match self.mode {
-            Mode::Color => "Clic o arrastra para pintar teclas y el borde. Clic derecho borra. Las teclas sin pintar muestran la iluminación de fondo.",
-            Mode::Keys if self.capturing => "Pulsa la tecla que quieres asignar…",
-            Mode::Keys => "Elige una tecla y después su nueva función en el panel.",
+            Mode::Color => "Click or drag to paint keys and the edge. Right-click erases. Unpainted keys show the background lighting.",
+            Mode::Keys if self.capturing => "Press the key you want to assign…",
+            Mode::Keys => "Pick a key, then its new function in the panel.",
         };
         ui.label(RichText::new(hint).weak());
     }
 
     fn color_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("COLOR POR TECLA").small().weak());
+        ui.label(RichText::new("PER-KEY COLOR").small().weak());
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.color_edit_button_srgb(&mut self.color);
-            if ui.selectable_label(!self.erase, "Pintar").clicked() {
+            if ui.selectable_label(!self.erase, "Paint").clicked() {
                 self.erase = false;
             }
-            if ui.selectable_label(self.erase, "Borrar").clicked() {
+            if ui.selectable_label(self.erase, "Erase").clicked() {
                 self.erase = true;
             }
         });
@@ -630,31 +630,31 @@ impl App {
         }
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.button("Todas las teclas").clicked() {
+            if ui.button("All keys").clicked() {
                 self.fill(0, KEY_LEDS);
             }
-            if ui.button("Borde").clicked() {
+            if ui.button("Edge").clicked() {
                 self.fill(KEY_LEDS, LEDS - KEY_LEDS);
             }
         });
-        if ui.button("Quitar todos los colores").clicked() {
+        if ui.button("Clear all colors").clicked() {
             self.clear_all();
         }
     }
 
     fn keys_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("ASIGNAR TECLA").small().weak());
+        ui.label(RichText::new("ASSIGN KEY").small().weak());
         ui.add_space(4.0);
         match self.sel {
-            Some(i) => ui.label(format!("Capa {} · fila {}, col {} · ahora: {}", self.layer, i / COLS, i % COLS, self.kc_name(self.keymap[self.layer][i]))),
-            None => ui.label(RichText::new("Elige una tecla en el teclado.").weak()),
+            Some(i) => ui.label(format!("Layer {} · row {}, col {} · now: {}", self.layer, i / COLS, i % COLS, self.kc_name(self.keymap[self.layer][i]))),
+            None => ui.label(RichText::new("Pick a key on the keyboard.").weak()),
         };
         ui.horizontal(|ui| {
-            if ui.selectable_label(self.capturing, "Capturar pulsación").clicked() {
+            if ui.selectable_label(self.capturing, "Capture keypress").clicked() {
                 self.capturing = !self.capturing;
             }
             ui.add(egui::TextEdit::singleline(&mut self.hex).hint_text("hex").desired_width(52.0));
-            if ui.button("Fijar").clicked() {
+            if ui.button("Set").clicked() {
                 if let Ok(kc) = u16::from_str_radix(self.hex.trim().trim_start_matches("0x"), 16) {
                     self.assign(kc);
                 }
@@ -682,8 +682,8 @@ impl App {
         ui.add_space(6.0);
         if self.confirm_reset {
             ui.horizontal(|ui| {
-                ui.label("¿Restaurar todo?");
-                if ui.button("Sí").clicked() {
+                ui.label("Reset everything?");
+                if ui.button("Yes").clicked() {
                     self.confirm_reset = false;
                     self.reset_keymap();
                 }
@@ -691,13 +691,13 @@ impl App {
                     self.confirm_reset = false;
                 }
             });
-        } else if ui.button("Restaurar teclas de fábrica").clicked() {
+        } else if ui.button("Reset keys to factory defaults").clicked() {
             self.confirm_reset = true;
         }
     }
 
     fn light_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("ILUMINACIÓN DE FONDO").small().weak());
+        ui.label(RichText::new("BACKGROUND LIGHTING").small().weak());
         ui.add_space(4.0);
         let old = self.light;
         let mut effect = (self.light.effect as usize).min(EFFECTS.len() - 1);
@@ -707,10 +707,10 @@ impl App {
             }
         });
         self.light.effect = effect as u8;
-        ui.add(egui::Slider::new(&mut self.light.bri, 0..=255).text("Brillo"));
-        ui.add(egui::Slider::new(&mut self.light.spd, 0..=255).text("Velocidad"));
-        ui.add(egui::Slider::new(&mut self.light.hue, 0..=255).text("Tono"));
-        ui.add(egui::Slider::new(&mut self.light.sat, 0..=255).text("Saturación"));
+        ui.add(egui::Slider::new(&mut self.light.bri, 0..=255).text("Brightness"));
+        ui.add(egui::Slider::new(&mut self.light.spd, 0..=255).text("Speed"));
+        ui.add(egui::Slider::new(&mut self.light.hue, 0..=255).text("Hue"));
+        ui.add(egui::Slider::new(&mut self.light.sat, 0..=255).text("Saturation"));
         if self.light != old {
             self.push_light(old);
         }
@@ -810,7 +810,7 @@ fn handshake(link: &Link, snap: &Snapshot) -> Result<DeviceState, String> {
     let v = link.req(&[0x01])?;
     let info = link.req(&[0x08, 0, 5])?;
     if info[0] == 0xFF {
-        return Err("El teclado responde a VIA pero no tiene el firmware ALT Live.".into());
+        return Err("The keyboard answers VIA but is not running the ALT Live firmware.".into());
     }
 
     // Keymap: 4 layers x 75 positions x 2 bytes, 28 bytes per packet.
@@ -875,7 +875,7 @@ fn handshake(link: &Link, snap: &Snapshot) -> Result<DeviceState, String> {
         sat: hs[4],
     };
 
-    let status = format!("Conectado · {} · VIA {} · {} LEDs", link.name, u16::from_be_bytes([v[1], v[2]]), info[3]);
+    let status = format!("Connected · {} · VIA {} · {} LEDs", link.name, u16::from_be_bytes([v[1], v[2]]), info[3]);
     Ok(DeviceState { status, keymap, colors, light })
 }
 
@@ -894,7 +894,7 @@ fn hid_thread(rx: Receiver<Cmd>, tx: Sender<Evt>, snap: Arc<Mutex<Snapshot>>, ct
             }
             let opened = match api.as_mut() {
                 Some(api) => Link::open(api),
-                None => Err("No pude iniciar el acceso a dispositivos HID.".to_string()),
+                None => Err("Could not initialise HID device access.".to_string()),
             };
             let current = snap.lock().map(|s| s.clone()).unwrap_or_default();
             match opened.and_then(|l| handshake(&l, &current).map(|st| (l, st))) {
@@ -903,7 +903,7 @@ fn hid_thread(rx: Receiver<Cmd>, tx: Sender<Evt>, snap: Arc<Mutex<Snapshot>>, ct
                     let _ = tx.send(Evt::Connected(Box::new(st)));
                 }
                 Err(e) => {
-                    let text = if e.is_empty() { "Buscando el teclado… (conéctalo por USB)".to_string() } else { e };
+                    let text = if e.is_empty() { "Looking for the keyboard… (plug it in over USB)".to_string() } else { e };
                     let _ = tx.send(Evt::Down(text));
                     std::thread::sleep(Duration::from_secs(1));
                 }
@@ -923,7 +923,7 @@ fn hid_thread(rx: Receiver<Cmd>, tx: Sender<Evt>, snap: Arc<Mutex<Snapshot>>, ct
         };
         if let Some(e) = failure {
             link = None;
-            let _ = tx.send(Evt::Down(format!("Conexión perdida: {e}")));
+            let _ = tx.send(Evt::Down(format!("Connection lost: {e}")));
             ctx.request_repaint();
         }
     }
@@ -932,17 +932,17 @@ fn hid_thread(rx: Receiver<Cmd>, tx: Sender<Evt>, snap: Arc<Mutex<Snapshot>>, ct
 /// `alt-live --probe`: check the link to the keyboard from a terminal, no window.
 fn probe() -> Result<(), String> {
     let mut api = HidApi::new().map_err(|e| e.to_string())?;
-    let link = Link::open(&mut api).map_err(|e| if e.is_empty() { "No hay ningún ALT conectado.".to_string() } else { e })?;
+    let link = Link::open(&mut api).map_err(|e| if e.is_empty() { "No ALT connected.".to_string() } else { e })?;
     let v = link.req(&[0x01])?;
-    println!("Teclado: {} · VIA {}", link.name, u16::from_be_bytes([v[1], v[2]]));
+    println!("Keyboard: {} · VIA {}", link.name, u16::from_be_bytes([v[1], v[2]]));
     let info = link.req(&[0x08, 0, 5])?;
     if info[0] == 0xFF {
-        return Err("Sin firmware ALT Live (el canal de color por tecla no responde).".into());
+        return Err("No ALT Live firmware (the per-key color channel does not answer).".into());
     }
-    println!("ALT Live v{} · {} LEDs · capa de color {}", info[5], info[3], if info[4] != 0 { "activa" } else { "inactiva" });
+    println!("ALT Live v{} · {} LEDs · color overlay {}", info[5], info[3], if info[4] != 0 { "on" } else { "off" });
     let row = link.req(&[0x12, 0, 0, 28])?;
     let codes: Vec<String> = row[4..32].chunks(2).map(|c| format!("{:04X}", u16::from_be_bytes([c[0], c[1]]))).collect();
-    println!("Capa 0, primeras teclas: {}", codes.join(" "));
+    println!("Layer 0, first keys: {}", codes.join(" "));
     Ok(())
 }
 
